@@ -2,6 +2,7 @@ package main.java.pageEvents;
 
 import java.util.List;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -14,106 +15,147 @@ import main.java.utils.GG_Utils;
 import main.java.utils.GG_Validations;
 import test.java.carritocompras.CC_Test;
 
-//En esta clase se ejecutan los Pasos de la P�gina.
-public class CC_PasosFuncionales extends CC_Test{
+//En esta clase se ejecutan los Pasos de la Página.
 
-	public CC_PasosFuncionales(WebDriver driver) {
-		CC_Test.driver = driver;
-	}
+public class CC_PasosFuncionales extends CC_Test {
 
-	public static void iniciarSesion(String usuario, String contrasena, String xNumero) {
-		
-		String currentEvent = new Throwable().getStackTrace()[0].getMethodName();
+    public CC_PasosFuncionales(WebDriver driver) {
+        CC_Test.driver = driver;
+    }
 
-		try {
-			GG_Utils.outputInfo(xNumero + ") PASO FUNCIONAL iniciado: " + currentEvent);
+    public static void agregarBanoYPeinado() throws InterruptedException {
+        WebDriverWait wait = new WebDriverWait(driver, 20);
+        GG_ElementFetch elementFetch = new GG_ElementFetch();
 
-			WebDriverWait wait = new WebDriverWait(driver, 50);
-			GG_ElementFetch elementFetch = new GG_ElementFetch();
-			
-			Thread.sleep(1000);
+        WebElement btnAgregar = elementFetch.getWebElement("XPATH", CC_Localizadores.btnAgregarBaYPe);
+        wait.until(ExpectedConditions.elementToBeClickable(btnAgregar));
+        GG_Eventos.clickButton(btnAgregar);
+        Thread.sleep(1000);
+    }
 
-			//Se escribe el Nombre del Usuario
-			WebElement inputNombreUsuarioElement = elementFetch.getWebElement("XPATH", CC_Localizadores.inputUsuario);
-			wait.until(ExpectedConditions.visibilityOf(inputNombreUsuarioElement));
-			GG_Eventos.writeOnInput(inputNombreUsuarioElement, usuario);
-			
-			Thread.sleep(3000);
+    public static void buscarCorteYAgregarItems() throws InterruptedException {
+        WebDriverWait wait = new WebDriverWait(driver, 20);
+        GG_ElementFetch elementFetch = new GG_ElementFetch();
 
-			//Se escribe la Contrasena
-			WebElement inputContrasenaElement = elementFetch.getWebElement("XPATH", CC_Localizadores.inputContrasena);
-			wait.until(ExpectedConditions.visibilityOf(inputContrasenaElement));
-			GG_Eventos.writeOnInput(inputContrasenaElement, contrasena);
-			
-			Thread.sleep(5000);
+        WebElement inputBusqueda = elementFetch.getWebElement("XPATH", CC_Localizadores.inputSearchBar);
+        WebElement btnBuscar = elementFetch.getWebElement("XPATH", CC_Localizadores.inputSearchBtn);
 
-			//Click en Boton rojo LOGIN
-			WebElement buttonIniciarSesionElement = elementFetch.getWebElement("XPATH", CC_Localizadores.buttonIniciarSesion);
-			wait.until(ExpectedConditions.elementToBeClickable(buttonIniciarSesionElement));
-			GG_Eventos.clickButton(buttonIniciarSesionElement);
-			
-			Thread.sleep(2000);
+        String palabra = "cort";
+        for (char letra : palabra.toCharArray()) {
+            inputBusqueda.sendKeys(String.valueOf(letra));
+            Thread.sleep(500);
+        }
 
-			//Verifica si se llego a la segunda pantalla.
-			WebElement labelPaginaProductosElement = elementFetch.getWebElement("XPATH", CC_Localizadores.labelPaginaProductos);
-			wait.until(ExpectedConditions.visibilityOf(labelPaginaProductosElement));
-			String textoPagina = labelPaginaProductosElement.getText();
+        Thread.sleep(3000);
+        GG_Eventos.clickButton(btnBuscar);
+        Thread.sleep(2000);
 
-			GG_Validations.trueBooleanCondition(textoPagina.equalsIgnoreCase("Products"),
-					"Se ha ingresado correctamente a la pagina: " + textoPagina,
-					"No se ha ingresado correctamente a la pagina: ", currentEvent);
+        WebElement btnBanoCorte = elementFetch.getWebElement("XPATH", CC_Localizadores.btnAgregarBaYCort);
+        wait.until(ExpectedConditions.elementToBeClickable(btnBanoCorte));
+        GG_Eventos.clickButton(btnBanoCorte);
+        Thread.sleep(1000);
 
-		} catch (Exception e) {
-			GG_Utils.eventFailed(currentEvent, e.getMessage());
-		}
-	}
+        WebElement btnCorteUnas = elementFetch.getWebElement("XPATH", CC_Localizadores.btnAgregarCortU);
+        wait.until(ExpectedConditions.elementToBeClickable(btnCorteUnas));
+        GG_Eventos.clickButton(btnCorteUnas);
+        Thread.sleep(500);
+        GG_Eventos.clickButton(btnCorteUnas);
+        Thread.sleep(1000);
+    }
 
-	public static void seleccionarProducto(String producto, String producto2, String totalProductos, String xNumero) {
-		int xCuenta = 0;
-		String currentEvent = new Throwable().getStackTrace()[0].getMethodName();
+    public static void verResumenCarrito() throws InterruptedException {
+        WebDriverWait wait = new WebDriverWait(driver, 20);
+        GG_ElementFetch elementFetch = new GG_ElementFetch();
 
-		try {
-			
-			GG_Utils.outputInfo(xNumero + ") PASO FUNCIONAL iniciado: " + currentEvent);
+        WebElement iconoCarrito = elementFetch.getWebElement("XPATH", CC_Localizadores.btnCarroCompras);
+        wait.until(ExpectedConditions.elementToBeClickable(iconoCarrito));
+        GG_Eventos.clickButton(iconoCarrito);
+        Thread.sleep(1000);
 
-			WebDriverWait wait = new WebDriverWait(driver, 50);
-			GG_ElementFetch elementFetch = new GG_ElementFetch();
+        driver.switchTo().alert().accept();
+        Thread.sleep(1000);
 
-			List<WebElement> listProductosElement = elementFetch.getListWebElements("XPATH", CC_Localizadores.listProductos);
-			wait.until(ExpectedConditions.visibilityOfAllElements(listProductosElement));
-			
-			Thread.sleep(2000);
-			
-			//Se recorre la Lista para buscar los Productos a seleccionar
-			for (int i = 0; i < listProductosElement.size(); i++) {
-				String nombreProducto = listProductosElement.get(i).getText();
-				if ((nombreProducto.equalsIgnoreCase(producto)) || (nombreProducto.equalsIgnoreCase(producto2))) {
-					//Se selecciona el producto
-					xCuenta += 1;
-					GG_Utils.outputInfo("-- Producto Nro. " + xCuenta + " a seleccionar: '" + nombreProducto + "'");
-					
-					//Hacer Click en el Producto seleccionado
-					WebElement buttonAgregarElement = elementFetch.getWebElement("XPATH", CC_Localizadores.buttonAgregarCarro.replace("0", String.valueOf(i+1)));
-					GG_Eventos.clickButton(buttonAgregarElement);
-					
-					Thread.sleep(2000);
-				}
-			}
-			
-			Thread.sleep(2000);
-			
-			//Se verifica que el carrito tenga el mismo numero que los Productos seleccionados
-			WebElement spanCarritoElement = elementFetch.getWebElement("XPATH", CC_Localizadores.labelNumeroCarrito);
-			wait.until(ExpectedConditions.visibilityOf(spanCarritoElement));
-			String cantidadCarrito = spanCarritoElement.getText();
-			GG_Validations.trueBooleanCondition(cantidadCarrito.contains(totalProductos),
-					"Se ha agregado producto(s) al carrito correctamente",
-					"No se ha agregado producto(s) al carrito correctamente, se esperaba '" + totalProductos + "'", currentEvent);
-			
-			Thread.sleep(2000);
+        WebElement btnBolsa = elementFetch.getWebElement("XPATH", CC_Localizadores.btnBolsaCompras);
+        wait.until(ExpectedConditions.elementToBeClickable(btnBolsa));
+        GG_Eventos.clickButton(btnBolsa);
+        Thread.sleep(2000);
+    }
 
-		} catch (Exception e) {
-			GG_Utils.eventFailed(currentEvent, "('" + producto + "' / '" + producto2 + "') " + e.getMessage());
-		}
-	}
-}
+    public static void editarCarrito() throws InterruptedException {
+        WebDriverWait wait = new WebDriverWait(driver, 20);
+        GG_ElementFetch elementFetch = new GG_ElementFetch();
+
+        WebElement btnEliminar = elementFetch.getWebElement("XPATH", CC_Localizadores.btnEliminar);
+        wait.until(ExpectedConditions.elementToBeClickable(btnEliminar));
+        GG_Eventos.clickButton(btnEliminar);
+        Thread.sleep(1000);
+
+        WebElement btnRestar = elementFetch.getWebElement("XPATH", CC_Localizadores.btnRestarUno);
+        wait.until(ExpectedConditions.elementToBeClickable(btnRestar));
+        GG_Eventos.clickButton(btnRestar);
+        Thread.sleep(1000);
+    }
+
+    public static void finalizarReserva(
+        String clientName,
+        String fecha,
+        String profesional,
+        String petName,
+        String petAge,
+        String time,
+        String breed
+    ) throws InterruptedException {
+        WebDriverWait wait = new WebDriverWait(driver, 20);
+        GG_ElementFetch elementFetch = new GG_ElementFetch();
+
+        WebElement btnIrReservar = elementFetch.getWebElement("XPATH", CC_Localizadores.btnIrReservar);
+        wait.until(ExpectedConditions.elementToBeClickable(btnIrReservar));
+        GG_Eventos.clickButton(btnIrReservar);
+        Thread.sleep(2000);
+
+        // Simular llenado lento
+        WebElement input;
+
+        input = elementFetch.getWebElement("XPATH", CC_Localizadores.inputName);
+        for (char c : clientName.toCharArray()) {
+            input.sendKeys(String.valueOf(c));
+            Thread.sleep(200);
+        }
+
+        input = elementFetch.getWebElement("XPATH", CC_Localizadores.dateReserva);
+        input.clear();
+        input.sendKeys(fecha);
+        Thread.sleep(500);
+
+        WebElement prof = elementFetch.getWebElement("XPATH", CC_Localizadores.inputProf);
+        prof.sendKeys(profesional);
+        Thread.sleep(500);
+
+        input = elementFetch.getWebElement("XPATH", CC_Localizadores.inputPetName);
+        for (char c : petName.toCharArray()) {
+            input.sendKeys(String.valueOf(c));
+            Thread.sleep(200);
+        }
+
+        input = elementFetch.getWebElement("XPATH", CC_Localizadores.inputPetAge);
+        for (char c : petAge.toCharArray()) {
+            input.sendKeys(String.valueOf(c));
+            Thread.sleep(200);
+        }
+
+        WebElement timeElement = elementFetch.getWebElement("XPATH", CC_Localizadores.inputYearsMonths);
+        timeElement.sendKeys(time);
+        Thread.sleep(500);
+
+        input = elementFetch.getWebElement("XPATH", CC_Localizadores.inputPetBreed);
+        for (char c : breed.toCharArray()) {
+            input.sendKeys(String.valueOf(c));
+            Thread.sleep(200);
+        }
+
+        WebElement finalizar = elementFetch.getWebElement("XPATH", CC_Localizadores.btnFinReserva);
+        wait.until(ExpectedConditions.elementToBeClickable(finalizar));
+        GG_Eventos.clickButton(finalizar);
+        Thread.sleep(3000);
+    }
+} 

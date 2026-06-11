@@ -22,8 +22,8 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 public class GG_SuiteListener implements ITestListener, IAnnotationTransformer {
-	public static ExtentTest logger;
-	
+    public static ExtentTest logger;
+
     @Override
     public void onTestStart(ITestResult result) {
         ITestListener.super.onTestStart(result);
@@ -31,47 +31,42 @@ public class GG_SuiteListener implements ITestListener, IAnnotationTransformer {
 
     @Override
     public void onTestSuccess(ITestResult result) {
-    	
-    	//Obtener Fecha y Hora para la Evidencia del Pasó OK.
-	    LocalTime hhora = LocalTime.now();
-	    DateTimeFormatter f_t = DateTimeFormatter.ofPattern("HHmmss");
-	    
-	    LocalDate ffecha = LocalDate.now();
-	    DateTimeFormatter f_d = DateTimeFormatter.ofPattern("yyyyMMdd");
-		
-	    String xHora = hhora.format(f_t).toString();
-	    String xFecha = ffecha.format(f_d).toString();       
-        
+
+        // Obtener fecha y hora para la evidencia del paso exitoso
+        LocalTime hhora = LocalTime.now();
+        DateTimeFormatter f_t = DateTimeFormatter.ofPattern("HHmmss");
+
+        LocalDate ffecha = LocalDate.now();
+        DateTimeFormatter f_d = DateTimeFormatter.ofPattern("yyyyMMdd");
+
+        String xHora = hhora.format(f_t);
+        String xFecha = ffecha.format(f_d);
+
         String xSufijo = xFecha + "_" + xHora;
-        //Fin
 
         String fileName = CC_Parametros.gloDir + File.separator + "screenshots" + File.separator + "passed" + File.separator + result.getMethod().getMethodName() + "_" + xSufijo;
         File f = ((TakesScreenshot) GG_BaseTest.driver).getScreenshotAs(OutputType.FILE);
-        
+
         try {
             FileUtils.copyFile(f, new File(fileName + ".png"));
-            
-            //Guardar Nombre Archivo en temporal, para usarlo en el Reporte de la Automatización
-            String fileName2 = CC_Parametros.gloDir + File.separator + "screenshots" + File.separator + 
-            	   "passed" + File.separator + "Archivo_Paso.txt";
-            File xArchivo = new File(fileName2);
-            
-			if (xArchivo.exists()) {
-				xArchivo.delete();
-			}
 
-			xArchivo.createNewFile();
-			BufferedWriter archivoIndice = new BufferedWriter(
-					new OutputStreamWriter(new FileOutputStream(xArchivo, true), "Windows-1252"));
-			archivoIndice.write(fileName + ".png");
-			archivoIndice.close();            
-            //Fin
-            
-            
+            // Guardar nombre del archivo en un archivo temporal para incluirlo en el reporte
+            String fileName2 = CC_Parametros.gloDir + File.separator + "screenshots" + File.separator + "passed" + File.separator + "Archivo_Paso.txt";
+            File xArchivo = new File(fileName2);
+
+            if (xArchivo.exists()) {
+                xArchivo.delete();
+            }
+
+            xArchivo.createNewFile();
+            BufferedWriter archivoIndice = new BufferedWriter(
+                    new OutputStreamWriter(new FileOutputStream(xArchivo, true), "UTF-8"));
+            archivoIndice.write(fileName + ".png");
+            archivoIndice.close();
+
         } catch (IOException e) {
             e.printStackTrace();
         }
-
     }
 
     @Override

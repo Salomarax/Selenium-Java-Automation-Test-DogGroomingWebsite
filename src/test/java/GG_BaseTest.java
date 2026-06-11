@@ -103,6 +103,8 @@ public class GG_BaseTest {
 			archivoLeer.close();            
             //Fin
             
+			
+			
             logger.addScreenCaptureFromPath(fileName, methodName);
         } else if (result.getStatus() == ITestResult.FAILURE) {
         	logger.assignAuthor(CC_Parametros.nombreAutomatizador);
@@ -128,34 +130,54 @@ public class GG_BaseTest {
 
     public void setUpDriver(String browserName){
         if (browserName.equalsIgnoreCase("chrome")) {
+            // Establecer la ruta del driver de Chrome
             System.setProperty("webdriver.chrome.driver", CC_Parametros.gloDir + File.separator + "drivers" + File.separator + "chromedriver.exe");
 
-            //Skip captcha
+            // Configurar ChromeOptions
             ChromeOptions options = new ChromeOptions();
 
-            options.addArguments("--headless", "--disable-gpu",
-            "--window-size=1920,1200",
-            "--ignore-certificate-errors", "--disable-extensions", "--no-sandbox",
-            "--disable-dev-shm-usage");
+            // Añadir flags para evitar alertas de seguridad
+            options.addArguments("--ignore-certificate-errors");
+            options.addArguments("--allow-insecure-localhost");
+            options.addArguments("--disable-client-side-phishing-detection");
+            options.addArguments("--disable-extensions");
+            options.addArguments("--disable-popup-blocking");
+            options.addArguments("--test-type");
+            options.addArguments("--disable-features=IsolateOrigins,site-per-process");
+            options.addArguments("--disable-features=PasswordManager");
+            options.addArguments("--window-size=1920,1200");
+            options.addArguments("--no-sandbox");
+            options.addArguments("--disable-dev-shm-usage");
+            options.addArguments("--incognito");
+            options.addArguments("--disable-blink-features=AutomationControlled");
 
+            // Configuración para evitar que Chrome detecte que está siendo controlado por WebDriver
             options.setExperimentalOption("excludeSwitches", Collections.singletonList("enable-automation"));
             options.setExperimentalOption("useAutomationExtension", false);
-            options.addArguments("--incognito", "--disable-blink-features=AutomationControlled");
 
+            // Configurar el comportamiento de las alertas inesperadas
             options.setCapability(CapabilityType.UNEXPECTED_ALERT_BEHAVIOUR, UnexpectedAlertBehaviour.IGNORE);
-            if (CC_Test.gloVerFlujo.equals("S")) { //Ver el Flujo en el Browser
-            	driver = new ChromeDriver();
-            } else {
-            	driver = new ChromeDriver(options); //el argumento options es para que se ejecute en background
-            }
-            //Skip captcha
-            
-        } else if (browserName.equalsIgnoreCase("edge")) {
-            System.setProperty("webdriver.edge.driver", CC_Parametros.gloDir + File.separator + "drivers" + File.separator + "msedgedriver.exe");
-            driver = new EdgeDriver();
-        } else {
-            System.setProperty("webdriver.chrome.driver", CC_Parametros.gloDir + File.separator + "drivers" + File.separator + "chromedriver.exe");
-            driver = new ChromeDriver();
+
+            // Verificar si se desea ejecutar en modo visible o headless
+            //if (!CC_Test.gloVerFlujo.equals("S")) {
+            //    options.addArguments("--headless", "--disable-gpu");
+            //}
+
+            // Crear el WebDriver con las opciones configuradas (siempre)
+            driver = new ChromeDriver(options);
+        }
+        
+        
+    }
+    @AfterTest
+    public void teardown() {
+        if (GG_BaseTest.extent != null) {
+            GG_BaseTest.extent.flush(); // Finaliza y guarda el reporte
+        }
+
+        if (GG_BaseTest.driver != null) {
+            GG_BaseTest.driver.quit(); // Cierra el navegador
         }
     }
+
 }
